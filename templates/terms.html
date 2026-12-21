@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Terms and Conditions — Spendly{% endblock %}
+
+{% block head %}
+<style>
+    .terms-section { padding: 4rem 2rem 6rem; }
+    .terms-container { max-width: 760px; margin: 0 auto; }
+    .terms-header { text-align: center; margin-bottom: 2.5rem; }
+    .terms-badge {
+        display: inline-block;
+        background: var(--accent-light);
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        margin-bottom: 1rem;
+    }
+    .terms-title {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        color: var(--ink);
+        margin-bottom: 0.5rem;
+    }
+    .terms-updated { font-size: 0.9rem; color: var(--ink-muted); }
+    .terms-card {
+        background: var(--paper-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 2rem;
+        margin-bottom: 1.25rem;
+    }
+    .terms-card h2 {
+        font-family: var(--font-display);
+        font-size: 1.2rem;
+        font-weight: 400;
+        color: var(--ink);
+        margin-bottom: 0.75rem;
+    }
+    .terms-card h2 span { color: var(--accent-2); margin-right: 0.5rem; }
+    .terms-card p { font-size: 0.95rem; color: var(--ink-muted); line-height: 1.7; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="terms-section">
+    <div class="terms-container">
+        <div class="terms-header">
+            <div class="terms-badge">Legal</div>
+            <h1 class="terms-title">Terms and Conditions</h1>
+            <p class="terms-updated">Last updated: December 2026</p>
+        </div>
+
+        <div class="terms-card">
+            <h2><span>1.</span>Acceptance of Terms</h2>
+            <p>By creating an account or using Spendly, you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the service.</p>
+        </div>
+
+        <div class="terms-card">
+            <h2><span>2.</span>Use of Service</h2>
+            <p>Spendly is a personal expense tracking tool intended for individual, non-commercial use. You agree to provide accurate information, keep your login credentials secure, and not use the service for any unlawful purpose or in a way that could damage or disrupt it.</p>
+        </div>
+
+        <div class="terms-card">
+            <h2><span>3.</span>User Data</h2>
+            <p>You retain ownership of the expense data you enter into Spendly. We store this data only to provide the service to you and do not sell it to third parties. You are responsible for the accuracy of the data you enter and may request deletion of your account and data at any time.</p>
+        </div>
+
+        <div class="terms-card">
+            <h2><span>4.</span>Limitation of Liability</h2>
+            <p>Spendly is provided "as is" without warranties of any kind. It is a tracking tool and does not provide financial, tax, or legal advice. To the fullest extent permitted by law, we are not liable for any loss or damage arising from your use of, or inability to use, the service.</p>
+        </div>
+
+        <div class="terms-card">
+            <h2><span>5.</span>Changes to Terms</h2>
+            <p>We may update these Terms from time to time. When we do, we will revise the "Last updated" date above. Continued use of Spendly after changes take effect means you accept the revised Terms.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
