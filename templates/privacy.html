@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy — Spendly{% endblock %}
+
+{% block head %}
+<style>
+    .privacy-section { padding: 4rem 2rem 6rem; }
+    .privacy-container { max-width: 760px; margin: 0 auto; }
+    .privacy-header { text-align: center; margin-bottom: 2.5rem; }
+    .privacy-badge {
+        display: inline-block;
+        background: var(--accent-light);
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        margin-bottom: 1rem;
+    }
+    .privacy-title {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        color: var(--ink);
+        margin-bottom: 0.5rem;
+    }
+    .privacy-updated { font-size: 0.9rem; color: var(--ink-muted); }
+    .privacy-card {
+        background: var(--paper-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 2rem;
+        margin-bottom: 1.25rem;
+    }
+    .privacy-card h2 {
+        font-family: var(--font-display);
+        font-size: 1.2rem;
+        font-weight: 400;
+        color: var(--ink);
+        margin-bottom: 0.75rem;
+    }
+    .privacy-card h2 span { color: var(--accent-2); margin-right: 0.5rem; }
+    .privacy-card p { font-size: 0.95rem; color: var(--ink-muted); line-height: 1.7; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="privacy-section">
+    <div class="privacy-container">
+        <div class="privacy-header">
+            <div class="privacy-badge">Legal</div>
+            <h1 class="privacy-title">Privacy Policy</h1>
+            <p class="privacy-updated">Last updated: December 2026</p>
+        </div>
+
+        <div class="privacy-card">
+            <h2><span>1.</span>Data We Collect</h2>
+            <p>We collect the information you give us when you create an account, such as your name and email address, and the expense details you enter, including amounts, categories, dates and descriptions. We do not collect payment card details or bank credentials.</p>
+        </div>
+
+        <div class="privacy-card">
+            <h2><span>2.</span>How We Use Your Data</h2>
+            <p>We use your data to run Spendly: to sign you in, to store and display your expenses, and to produce the summaries and filters you ask for. We do not sell your personal data or use your expense entries for advertising.</p>
+        </div>
+
+        <div class="privacy-card">
+            <h2><span>3.</span>Data Storage</h2>
+            <p>Your data is stored on the servers that host Spendly and is kept for as long as your account is active. We take reasonable steps to protect it, but no method of storage or transmission is completely secure. You can ask us to delete your account and data at any time.</p>
+        </div>
+
+        <div class="privacy-card">
+            <h2><span>4.</span>Third Party Services</h2>
+            <p>Spendly loads fonts from Google Fonts, which may receive your IP address when a page loads. We do not share your expense data with third parties, except where required by law.</p>
+        </div>
+
+        <div class="privacy-card">
+            <h2><span>5.</span>Contact Us</h2>
+            <p>If you have questions about this Privacy Policy or want your data deleted, please contact the Spendly team through the support details provided with the service.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
