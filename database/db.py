@@ -48,6 +48,21 @@ def init_db():
         conn.close()
 
 
+def create_user(name, email, password):
+    """Insert a user and return the new id, or None if the email is taken."""
+    conn = get_db()
+    try:
+        with conn:
+            return conn.execute(
+                "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+                (name, email, generate_password_hash(password)),
+            ).lastrowid
+    except sqlite3.IntegrityError:
+        return None
+    finally:
+        conn.close()
+
+
 def seed_db():
     """Insert the demo user and sample expenses, only into an empty database."""
     samples = [
