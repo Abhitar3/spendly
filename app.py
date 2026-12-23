@@ -1,8 +1,12 @@
-from flask import Flask, redirect, render_template, request, url_for
+import os
 
-from database.db import create_user, get_db, init_db, seed_db
+from flask import Flask, redirect, render_template, request, session, url_for
+
+from database.db import create_user, get_db, init_db, seed_db, verify_user
 
 app = Flask(__name__)
+# Set SECRET_KEY in production; the fallback is for local development only
+app.secret_key = os.environ.get("SECRET_KEY") or "dev-only-insecure-key"
 
 with app.app_context():
     init_db()
@@ -41,9 +45,26 @@ def register():
     return render_template("register.html", error=error, name=name, email=email), 400
 
 
-@app.route("/login")
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    return render_template("login.html")
+    if session.get("user_id"):
+        return redirect(url_for("landing"))
+
+    if request.method == "GET":
+        return render_template("login.html")
+
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+
+    user = verify_user(email, password)
+    if user is None:
+        error = "Invalid email or password."
+        return render_template("login.html", error=error, email=email), 401
+
+    session.clear()
+    session["user_id"] = user["id"]
+    session["user_name"] = user["name"]
+    return redirect(url_for("landing"))
 
 
 @app.route("/terms")
@@ -56,14 +77,15 @@ def privacy():
     return render_template("privacy.html")
 
 
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("landing"))
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/logout")
-def logout():
-    return "Logout — coming in Step 3"
-
 
 @app.route("/profile")
 def profile():
