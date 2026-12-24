@@ -18,6 +18,31 @@
         </div>
     </section>
 
+    <section class="profile-card profile-filter" aria-label="Date filter">
+        <nav class="profile-presets" aria-label="Date presets">
+            {% for preset in presets %}
+            <a href="{{ preset.url }}" class="btn-ghost profile-preset{% if preset.active %} is-active{% endif %}"
+               {% if preset.active %}aria-current="true"{% endif %}>{{ preset.label }}</a>
+            {% endfor %}
+        </nav>
+
+        <form class="profile-range" method="get" action="{{ url_for('profile') }}">
+            <div class="profile-field">
+                <label for="from">From</label>
+                <input type="date" id="from" name="from" class="form-input" value="{{ date_from or '' }}">
+            </div>
+            <div class="profile-field">
+                <label for="to">To</label>
+                <input type="date" id="to" name="to" class="form-input" value="{{ date_to or '' }}">
+            </div>
+            <button type="submit" class="btn-primary">Apply</button>
+        </form>
+
+        {% if error %}
+        <p class="profile-error" role="alert">{{ error }}</p>
+        {% endif %}
+    </section>
+
     <section class="profile-stats" aria-label="Spending summary">
         <div class="profile-card profile-stat profile-stat-main">
             <span class="profile-stat-label">Total spent</span>
@@ -35,7 +60,8 @@
 
     <div class="profile-columns">
         <section class="profile-card">
-            <h2 class="profile-heading">Recent transactions</h2>
+            <h2 class="profile-heading">{{ "Transactions" if is_filtered else "Recent transactions" }}</h2>
+            {% if transactions %}
             <table class="profile-table">
                 <thead>
                     <tr>
@@ -58,10 +84,14 @@
                     {% endfor %}
                 </tbody>
             </table>
+            {% else %}
+            <p class="profile-empty">No transactions to show.</p>
+            {% endif %}
         </section>
 
         <section class="profile-card">
             <h2 class="profile-heading">Spending by category</h2>
+            {% if categories %}
             <ul class="profile-breakdown">
                 {% for category in categories %}
                 <li class="profile-cat-{{ category.name | lower }}">
@@ -72,6 +102,9 @@
                 </li>
                 {% endfor %}
             </ul>
+            {% else %}
+            <p class="profile-empty">No spending to show.</p>
+            {% endif %}
         </section>
     </div>
 
