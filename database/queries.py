@@ -4,6 +4,13 @@ from datetime import date, datetime
 
 from database.db import get_db
 
+# Optional, inclusive date bounds; a None bound leaves that side open
+_IN_RANGE = " AND (? IS NULL OR date >= ?) AND (? IS NULL OR date <= ?)"
+
+
+def _range_params(user_id, date_from, date_to):
+    return (user_id, date_from, date_from, date_to, date_to)
+
 
 def get_user_by_id(user_id):
     """Return the user's name, email and member-since month, or None."""
@@ -24,14 +31,19 @@ def get_user_by_id(user_id):
     }
 
 
-def get_recent_transactions(user_id, limit=10):
-    """Return the user's newest expenses, formatted for display."""
+def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
+    """Return the user's newest expenses, formatted for display.
+
+    A limit of None returns every match.
+    """
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT date, description, category, amount FROM expenses "
-            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
+            "WHERE user_id = ?" + _IN_RANGE + " ORDER BY date DESC, id DESC LIMIT ?",
+            # SQLite rejects LIMIT NULL; a negative limit means no limit
+            _range_params(user_id, date_from, date_to)
+            + (-1 if limit is None else limit,),
         ).fetchall()
     finally:
         conn.close()
@@ -48,19 +60,20 @@ def get_recent_transactions(user_id, limit=10):
     return transactions
 
 
-def get_summary_stats(user_id):
+def get_summary_stats(user_id, date_from=None, date_to=None):
     """Return the user's total spent, transaction count and top category."""
+    params = _range_params(user_id, date_from, date_to)
     conn = get_db()
     try:
         totals = conn.execute(
             "SELECT COALESCE(SUM(amount), 0) AS total_spent, "
-            "COUNT(*) AS transaction_count FROM expenses WHERE user_id = ?",
-            (user_id,),
+            "COUNT(*) AS transaction_count FROM expenses WHERE user_id = ?" + _IN_RANGE,
+            params,
         ).fetchone()
         top = conn.execute(
-            "SELECT category FROM expenses WHERE user_id = ? "
-            "GROUP BY category ORDER BY SUM(amount) DESC, category LIMIT 1",
-            (user_id,),
+            "SELECT category FROM expenses WHERE user_id = ?" + _IN_RANGE
+            + " GROUP BY category ORDER BY SUM(amount) DESC, category LIMIT 1",
+            params,
         ).fetchone()
     finally:
         conn.close()
@@ -72,15 +85,15 @@ def get_summary_stats(user_id):
     }
 
 
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, date_from=None, date_to=None):
     """Return per-category totals, largest first, with percentages summing to 100."""
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT category AS name, SUM(amount) AS amount FROM expenses "
-            "WHERE user_id = ? GROUP BY category "
-            "ORDER BY SUM(amount) DESC, category",
-            (user_id,),
+            "WHERE user_id = ?" + _IN_RANGE
+            + " GROUP BY category ORDER BY SUM(amount) DESC, category",
+            _range_params(user_id, date_from, date_to),
         ).fetchall()
     finally:
         conn.close()

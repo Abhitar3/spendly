@@ -1,4 +1,5 @@
 import os
+from datetime import date
 
 from flask import Flask, redirect, render_template, request, session, url_for
 
@@ -17,6 +18,42 @@ app.secret_key = os.environ.get("SECRET_KEY") or "dev-only-insecure-key"
 with app.app_context():
     init_db()
     seed_db()
+
+
+# ------------------------------------------------------------------ #
+# Date filter helpers                                                 #
+# ------------------------------------------------------------------ #
+
+def _months_back(today, months):
+    """Return the 1st of the month that many months before today's month."""
+    year, month = divmod(today.year * 12 + today.month - 1 - months, 12)
+    return date(year, month + 1, 1)
+
+
+def _preset_ranges(today):
+    """Return (label, date_from, date_to) for each preset on the profile page."""
+    end = today.isoformat()
+    return [
+        ("This month", today.replace(day=1).isoformat(), end),
+        ("Last 3 months", _months_back(today, 2).isoformat(), end),
+        ("All time", None, None),
+    ]
+
+
+def _parse_date_range(args):
+    """Return (date_from, date_to, error); any error discards both dates."""
+    bounds = []
+    for key in ("from", "to"):
+        value = args.get(key, "").strip()
+        try:
+            bounds.append(date.fromisoformat(value).isoformat() if value else None)
+        except ValueError:
+            return None, None, "Enter dates as YYYY-MM-DD."
+
+    date_from, date_to = bounds
+    if date_from and date_to and date_from > date_to:
+        return None, None, "The From date must be on or before the To date."
+    return date_from, date_to, None
 
 
 # ------------------------------------------------------------------ #
@@ -102,19 +139,43 @@ def profile():
         return redirect(url_for("login"))
     user["initials"] = "".join(part[0] for part in user["name"].split()[:2]).upper()
 
-    stats = get_summary_stats(user_id)
+    date_from, date_to, error = _parse_date_range(request.args)
+    is_filtered = bool(date_from or date_to)
 
-    transactions = get_recent_transactions(user_id)
+    stats = get_summary_stats(user_id, date_from, date_to)
 
-    categories = get_category_breakdown(user_id)
+    transactions = get_recent_transactions(
+        user_id,
+        limit=None if is_filtered else 10,
+        date_from=date_from,
+        date_to=date_to,
+    )
 
-    return render_template(
+    categories = get_category_breakdown(user_id, date_from, date_to)
+
+    presets = [
+        {
+            "label": label,
+            # "from" is a Python keyword; url_for drops the None values
+            "url": url_for("profile", **{"from": start, "to": end}),
+            "active": (start, end) == (date_from, date_to),
+        }
+        for label, start, end in _preset_ranges(date.today())
+    ]
+
+    page = render_template(
         "profile.html",
         user=user,
         stats=stats,
         transactions=transactions,
         categories=categories,
+        presets=presets,
+        date_from=date_from,
+        date_to=date_to,
+        is_filtered=is_filtered,
+        error=error,
     )
+    return page, 400 if error else 200
 
 
 # ------------------------------------------------------------------ #
