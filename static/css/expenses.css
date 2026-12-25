@@ -1,0 +1,16 @@
+/* Expense form */
+
+.expense-section .form-input {
+    min-width: 0;
+    font-size: 1rem; /* below 16px, iOS zooms in on focus */
+}
+
+.expense-section select.form-input,
+.expense-section input[type="date"].form-input {
+    min-height: 2.75rem;
+}
+
+@media (max-width: 600px) {
+    .expense-section { padding: 2rem 1rem; }
+    .expense-section .auth-card { padding: 1.5rem; }
+}
