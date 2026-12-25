@@ -1,9 +1,17 @@
+import math
 import os
 from datetime import date
 
 from flask import Flask, redirect, render_template, request, session, url_for
 
-from database.db import create_user, get_db, init_db, seed_db, verify_user
+from database.db import (
+    CATEGORIES,
+    create_expense,
+    create_user,
+    init_db,
+    seed_db,
+    verify_user,
+)
 from database.queries import (
     get_category_breakdown,
     get_recent_transactions,
@@ -14,6 +22,8 @@ from database.queries import (
 app = Flask(__name__)
 # Set SECRET_KEY in production; the fallback is for local development only
 app.secret_key = os.environ.get("SECRET_KEY") or "dev-only-insecure-key"
+# Keeps the session cookie off cross-site POSTs; not a full CSRF defence
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 with app.app_context():
     init_db()
@@ -54,6 +64,66 @@ def _parse_date_range(args):
     if date_from and date_to and date_from > date_to:
         return None, None, "The From date must be on or before the To date."
     return date_from, date_to, None
+
+
+# ------------------------------------------------------------------ #
+# Expense form helpers                                                #
+# ------------------------------------------------------------------ #
+
+MAX_AMOUNT = 1_000_000_000  # keeps totals from overflowing to inf
+MAX_DESCRIPTION = 200
+
+
+def _parse_expense(form):
+    """Return (fields, error); fields holds create_expense's keyword arguments."""
+    try:
+        amount = round(float(form.get("amount", "")), 2)
+    except ValueError:
+        amount = None
+    if amount is None or not math.isfinite(amount) or amount <= 0:
+        return None, "Enter an amount greater than 0."
+    if amount > MAX_AMOUNT:
+        return None, f"Amount must be {MAX_AMOUNT:,} or less."
+
+    category = form.get("category", "")
+    if category not in CATEGORIES:
+        return None, "Choose a category."
+
+    try:
+        spent_on = date.fromisoformat(form.get("date", "").strip())
+    except ValueError:
+        return None, "Enter a valid date as YYYY-MM-DD."
+    if spent_on > date.today():
+        return None, "The date cannot be in the future."
+
+    description = form.get("description", "").strip()
+    if len(description) > MAX_DESCRIPTION:
+        return None, f"Description must be {MAX_DESCRIPTION} characters or fewer."
+
+    fields = {
+        "amount": amount,
+        "category": category,
+        "spent_on": spent_on.isoformat(),
+        "description": description or None,
+    }
+    return fields, None
+
+
+# ------------------------------------------------------------------ #
+# Session helpers                                                     #
+# ------------------------------------------------------------------ #
+
+def _current_user():
+    """Return the signed-in user, or None, clearing a stale session."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return None
+
+    user = get_user_by_id(user_id)
+    if user is None:
+        # Stale cookie: clear it, or /login would bounce back to /
+        session.clear()
+    return user
 
 
 # ------------------------------------------------------------------ #
@@ -128,15 +198,10 @@ def logout():
 
 @app.route("/profile")
 def profile():
-    user_id = session.get("user_id")
-    if not user_id:
-        return redirect(url_for("login"))
-
-    user = get_user_by_id(user_id)
+    user = _current_user()
     if user is None:
-        # Stale cookie: clear it first, or /login would bounce back to /
-        session.clear()
         return redirect(url_for("login"))
+    user_id = session["user_id"]
     user["initials"] = "".join(part[0] for part in user["name"].split()[:2]).upper()
 
     date_from, date_to, error = _parse_date_range(request.args)
@@ -178,13 +243,44 @@ def profile():
     return page, 400 if error else 200
 
 
+@app.route("/analytics")
+def analytics():
+    if _current_user() is None:
+        return redirect(url_for("login"))
+
+    return render_template("analytics.html")
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
+def add_expense():
+    if _current_user() is None:
+        return redirect(url_for("login"))
+
+    today = date.today().isoformat()
+    values, error = {"date": today}, None
+
+    if request.method == "POST":
+        fields, error = _parse_expense(request.form)
+        if error is None:
+            create_expense(session["user_id"], **fields)
+            return redirect(url_for("profile", added=1))
+        values = request.form
+
+    page = render_template(
+        "add_expense.html",
+        categories=CATEGORIES,
+        max_amount=MAX_AMOUNT,
+        max_description=MAX_DESCRIPTION,
+        today=today,
+        values=values,
+        error=error,
+    )
+    return page, 400 if error else 200
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
 
 
 @app.route("/expenses/<int:id>/edit")

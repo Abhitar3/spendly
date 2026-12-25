@@ -6,6 +6,16 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 DB_PATH = Path(__file__).resolve().parent.parent / "expense_tracker.db"
 
+CATEGORIES = (
+    "Food",
+    "Transport",
+    "Bills",
+    "Health",
+    "Entertainment",
+    "Shopping",
+    "Other",
+)
+
 
 def get_db():
     """Return a SQLite connection with row access by name and foreign keys on."""
@@ -59,6 +69,20 @@ def create_user(name, email, password):
             ).lastrowid
     except sqlite3.IntegrityError:
         return None
+    finally:
+        conn.close()
+
+
+def create_expense(user_id, amount, category, spent_on, description):
+    """Insert an expense and return the new id."""
+    conn = get_db()
+    try:
+        with conn:
+            return conn.execute(
+                "INSERT INTO expenses (user_id, amount, category, date, description) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (user_id, amount, category, spent_on, description),
+            ).lastrowid
     finally:
         conn.close()
 

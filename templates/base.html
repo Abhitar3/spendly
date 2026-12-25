@@ -13,13 +13,19 @@
 <body>
 
     <nav class="navbar">
-        <div class="nav-inner">
+        <div class="nav-inner{% if session.user_id %} navbar-app{% endif %}">
             <a href="{{ url_for('landing') }}" class="nav-brand">
                 <span class="brand-icon">◈</span>
                 <span class="brand-name">Spendly</span>
             </a>
             <div class="nav-links">
                 {% if session.user_id %}
+                <a href="{{ url_for('add_expense') }}"
+                   class="nav-link-app{% if request.endpoint == 'add_expense' %} is-active{% endif %}"
+                   {% if request.endpoint == 'add_expense' %}aria-current="page"{% endif %}>Add expense</a>
+                <a href="{{ url_for('analytics') }}"
+                   class="nav-link-app{% if request.endpoint == 'analytics' %} is-active{% endif %}"
+                   {% if request.endpoint == 'analytics' %}aria-current="page"{% endif %}>Analytics</a>
                 <span class="nav-user">{{ session.user_name }}</span>
                 <a href="{{ url_for('logout') }}" class="nav-cta">Sign out</a>
                 {% else %}
