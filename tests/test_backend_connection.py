@@ -112,7 +112,11 @@ def test_transactions_order_and_format(new_id):
         "first of day",
         "older",
     ]
+    older_id = run_sql(
+        "SELECT id FROM expenses WHERE description = ?", ("older",)
+    )[0][0]
     assert rows[-1] == {
+        "id": older_id,
         "date": "3 Mar 2026",
         "description": "older",
         "category": "Food",

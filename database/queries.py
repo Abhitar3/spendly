@@ -1,4 +1,4 @@
-"""Read-only query helpers for the profile page."""
+"""Read-only query helpers for the profile and expense pages."""
 
 from datetime import date, datetime
 
@@ -31,6 +31,25 @@ def get_user_by_id(user_id):
     }
 
 
+def get_expense_by_id(expense_id, user_id):
+    """Return the user's expense as a dict, or None if it is not theirs."""
+    # sqlite3 raises OverflowError on ints beyond 64 bits
+    if expense_id > 2**63 - 1:
+        return None
+
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT id, amount, category, date, description FROM expenses "
+            "WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    return dict(row) if row else None
+
+
 def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     """Return the user's newest expenses, formatted for display.
 
@@ -39,7 +58,7 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             "WHERE user_id = ?" + _IN_RANGE + " ORDER BY date DESC, id DESC LIMIT ?",
             # SQLite rejects LIMIT NULL; a negative limit means no limit
             _range_params(user_id, date_from, date_to)
@@ -52,6 +71,7 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     for row in rows:
         d = date.fromisoformat(row["date"])
         transactions.append({
+            "id": row["id"],
             "date": f"{d.day} {d:%b %Y}",
             "description": row["description"] or "—",
             "category": row["category"],
