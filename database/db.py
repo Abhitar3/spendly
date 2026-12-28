@@ -87,6 +87,20 @@ def create_expense(user_id, amount, category, spent_on, description):
         conn.close()
 
 
+def update_expense(expense_id, user_id, amount, category, spent_on, description):
+    """Update the user's expense and return the number of rows changed."""
+    conn = get_db()
+    try:
+        with conn:
+            return conn.execute(
+                "UPDATE expenses SET amount = ?, category = ?, date = ?, "
+                "description = ? WHERE id = ? AND user_id = ?",
+                (amount, category, spent_on, description, expense_id, user_id),
+            ).rowcount
+    finally:
+        conn.close()
+
+
 def verify_user(email, password):
     """Return the user row if the email and password match, otherwise None."""
     conn = get_db()

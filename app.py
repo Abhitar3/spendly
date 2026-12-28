@@ -2,7 +2,7 @@ import math
 import os
 from datetime import date
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, abort, redirect, render_template, request, session, url_for
 
 from database.db import (
     CATEGORIES,
@@ -10,10 +10,12 @@ from database.db import (
     create_user,
     init_db,
     seed_db,
+    update_expense,
     verify_user,
 )
 from database.queries import (
     get_category_breakdown,
+    get_expense_by_id,
     get_recent_transactions,
     get_summary_stats,
     get_user_by_id,
@@ -278,14 +280,42 @@ def add_expense():
     return page, 400 if error else 200
 
 
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
+def edit_expense(id):
+    if _current_user() is None:
+        return redirect(url_for("login"))
+
+    expense = get_expense_by_id(id, session["user_id"])
+    if expense is None:
+        abort(404)
+
+    values = {**expense, "description": expense["description"] or ""}
+    error = None
+
+    if request.method == "POST":
+        fields, error = _parse_expense(request.form)
+        if error is None:
+            if not update_expense(id, session["user_id"], **fields):
+                abort(404)
+            return redirect(url_for("profile", updated=1))
+        values = request.form
+
+    page = render_template(
+        "edit_expense.html",
+        expense=expense,
+        categories=CATEGORIES,
+        max_amount=MAX_AMOUNT,
+        max_description=MAX_DESCRIPTION,
+        today=date.today().isoformat(),
+        values=values,
+        error=error,
+    )
+    return page, 400 if error else 200
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
 
 
 @app.route("/expenses/<int:id>/delete")
