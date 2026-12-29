@@ -4,7 +4,7 @@ A lightweight personal expense tracker built with Flask and SQLite.
 
 **Live demo:** https://spendly-production-b17610e1.up.railway.app
 
-Register with any email and a test password to try it. This is a practice project, so please don't enter real financial data.
+Register with any email and a test password to try it. 
 
 ## Features
 
