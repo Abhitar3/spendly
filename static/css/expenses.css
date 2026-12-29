@@ -10,6 +10,43 @@
     min-height: 2.75rem;
 }
 
+.expense-warning {
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    background: var(--danger-light);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+    color: var(--danger);
+    font-size: 0.9rem;
+}
+
+.expense-details {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.expense-details dt {
+    color: var(--ink-muted);
+}
+
+.expense-details dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+/* Scoped so it also beats the green .btn-submit:hover */
+.expense-section .btn-delete,
+.expense-section .btn-delete:hover {
+    background: var(--danger);
+}
+
+.expense-section .btn-delete:hover {
+    filter: brightness(0.9);
+}
+
 @media (max-width: 600px) {
     .expense-section { padding: 2rem 1rem; }
     .expense-section .auth-card { padding: 1.5rem; }

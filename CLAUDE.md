@@ -103,7 +103,8 @@ pytest -s
 | `POST /expenses/add` | Implemented — saves the expense, redirects to `/profile?added=1`, signed-in only |
 | `GET /expenses/<id>/edit` | Implemented — renders `edit_expense.html`, 404 unless the expense is the user's, signed-in only |
 | `POST /expenses/<id>/edit` | Implemented — updates the expense, redirects to `/profile?updated=1`, signed-in only |
-| `GET /expenses/<id>/delete` | Stub — Step 9 |
+| `GET /expenses/<id>/delete` | Implemented — renders `delete_expense.html` confirmation, deletes nothing, 404 unless the expense is the user's, signed-in only |
+| `POST /expenses/<id>/delete` | Implemented — deletes the expense, redirects to `/profile?deleted=1`, signed-in only |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
 

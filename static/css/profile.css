@@ -189,6 +189,14 @@
     font-variant-numeric: tabular-nums;
 }
 
+.profile-actions {
+    white-space: nowrap;
+}
+
+.profile-actions a + a {
+    margin-left: 0.75rem;
+}
+
 .profile-actions a {
     color: var(--accent);
     text-decoration: underline;
@@ -284,4 +292,5 @@
     .profile-category { grid-area: 2 / 1; }
     .profile-date { grid-area: 2 / 2; text-align: right; }
     .profile-table .profile-actions { grid-area: 3 / 2; text-align: right; }
+    .profile-actions a + a { margin-left: 1.25rem; }
 }

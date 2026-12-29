@@ -101,6 +101,19 @@ def update_expense(expense_id, user_id, amount, category, spent_on, description)
         conn.close()
 
 
+def delete_expense_by_id(expense_id, user_id):
+    """Delete the user's expense and return the number of rows removed."""
+    conn = get_db()
+    try:
+        with conn:
+            return conn.execute(
+                "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+                (expense_id, user_id),
+            ).rowcount
+    finally:
+        conn.close()
+
+
 def verify_user(email, password):
     """Return the user row if the email and password match, otherwise None."""
     conn = get_db()
