@@ -1,10 +1,15 @@
+import os
 import sqlite3
 from datetime import date
 from pathlib import Path
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
-DB_PATH = Path(__file__).resolve().parent.parent / "expense_tracker.db"
+# Set DB_PATH in production to a file on a persistent volume
+DB_PATH = Path(
+    os.environ.get("DB_PATH")
+    or Path(__file__).resolve().parent.parent / "expense_tracker.db"
+)
 
 CATEGORIES = (
     "Food",
