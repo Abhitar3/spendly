@@ -27,10 +27,14 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or "dev-only-insecure-key"
 # Keeps the session cookie off cross-site POSTs; not a full CSRF defence
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+# Set SESSION_COOKIE_SECURE=1 wherever the app is served over HTTPS
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE") == "1"
 
 with app.app_context():
     init_db()
-    seed_db()
+    # The demo account has a public password: set SEED_DEMO=0 in production
+    if os.environ.get("SEED_DEMO", "1") == "1":
+        seed_db()
 
 
 # ------------------------------------------------------------------ #
